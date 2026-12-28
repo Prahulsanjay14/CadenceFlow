@@ -45,6 +45,7 @@ docker compose up --build -d --wait
 node --test compose.integration.js
 ```
 
+GitHub Actions also runs `browser.integration.js` in headless Chromium using Playwright. It covers registration, lead editing, sequence progression, CSV import, filtering, logout, sign-in and deletion through the React UI.
 The integration suite creates sample accounts, exercises the public HTTP API, checks workspace isolation and CSV import, and sends two simultaneous requests with the same lead version. One succeeds, one returns HTTP 409, and MongoDB stores exactly one advance. It also stops and restarts the Compose services to verify that the lead and sequence state survive. Use a dedicated test workspace because the suite restarts its containers and creates test data.
 
 This repository contains a fresh implementation based on the CadenceFlow project description. Keep the local demo private until deployment protections such as TLS and authentication rate limits are configured.
