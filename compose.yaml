@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in .env}"
+      MONGO_URL: mongodb://db:27017/cadenceflow
+      HOST: 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mongo:8
+    volumes:
+      - data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+volumes:
+  data:
