@@ -13,12 +13,18 @@ node --env-file=.env server.js
 
 Open http://localhost:3000 and create an account. The React client loads modules from esm.sh. The server binds to localhost by default. To run the app and database together, set JWT_SECRET in .env and run `docker compose up --build`.
 
-## Try it
+## 60-second demo
 
-1. Add a lead, then change its stage from New to Contacted.
-2. Edit its sequence using a comma-separated list of Email, Call and LinkedIn steps. Advance the sequence as each step is completed.
-3. Import a CSV with name, email and optional stage headers. Quoted fields are supported. Duplicate emails within your workspace are skipped and malformed rows are reported.
-4. Search by name or email. The workspace shows stage counts and the share of contacted leads at Replied, Qualified or Closed.
+1. Create a local account and add **Jordan Lee** with the email **jordan@example.test**. Change the stage to **Contacted**.
+2. Edit the sequence to **Email, LinkedIn**. Select **Advance step** once. **LinkedIn** now appears as the next step.
+3. Save the CSV below as `demo.csv` and import it. The result reports one lead added and one duplicate skipped.
+4. Search for **Taylor**. One record appears, and the dashboard reports one contacted lead, one replied lead, and a **50%** reply rate in a fresh workspace.
+
+```csv
+name,email,stage
+"Taylor, Kim",taylor@example.test,Replied
+Jordan Lee,jordan@example.test,Contacted
+```
 
 MongoDB scopes lead queries to the authenticated account and enforces a unique index on account plus email. Sequence replacement and advancement match the current version in an atomic update to prevent double advancement. Passwords are hashed using bcrypt. Session access tokens are kept in browser memory.
 
@@ -32,4 +38,13 @@ MongoDB scopes lead queries to the authenticated account and enforces a unique i
 | Sequences | PUT /api/leads/:id/sequence, POST /api/leads/:id/advance |
 | Bulk import | POST /api/import |
 
-Run `npm test` for validation and HTTP smoke tests. This repository contains a fresh implementation based on the CadenceFlow project description. Keep the local demo private until deployment protections such as TLS and authentication rate limits are configured.
+Run `npm test` for validation and HTTP smoke tests. On a fresh local Compose workspace, run the same MongoDB integration suite as GitHub Actions:
+
+```sh
+docker compose up --build -d --wait
+node --test compose.integration.js
+```
+
+The integration suite creates sample accounts, exercises the public HTTP API, checks workspace isolation and CSV import, and sends two simultaneous requests with the same lead version. One succeeds, one returns HTTP 409, and MongoDB stores exactly one advance. It also stops and restarts the Compose services to verify that the lead and sequence state survive. Use a dedicated test workspace because the suite restarts its containers and creates test data.
+
+This repository contains a fresh implementation based on the CadenceFlow project description. Keep the local demo private until deployment protections such as TLS and authentication rate limits are configured.
