@@ -27,6 +27,12 @@ jobs:
         run: docker compose up --build -d --wait
       - name: Verify lead workflows, concurrent advances and persistence
         run: node --test compose.integration.js
+      - name: Install the browser test runner
+        run: npm install --no-save --package-lock=false playwright@1.62.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify the React workflow in Chromium
+        run: node --test browser.integration.js
       - name: Print service logs on failure
         if: failure()
         run: docker compose logs --no-color
