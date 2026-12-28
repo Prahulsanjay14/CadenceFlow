@@ -1,9 +1,9 @@
 name: Tests
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  test:
+  smoke:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,3 +13,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+  compose-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      JWT_SECRET: ephemeral-ci-secret-for-compose-tests-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and start the application and MongoDB
+        run: docker compose up --build -d --wait
+      - name: Verify lead workflows, concurrent advances and persistence
+        run: node --test compose.integration.js
+      - name: Print service logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Remove test containers and database volume
+        if: always()
+        run: docker compose down --volumes
