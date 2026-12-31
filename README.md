@@ -1,3 +1,4 @@
+![CadenceFlow Architecture Banner](preview_03_cadenceflow.png)
 # CadenceFlow
 
 A MERN workspace for tracking sales leads through five stages and logging outreach steps across email, phone and LinkedIn. It tracks outreach activity manually.
