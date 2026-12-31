@@ -2,6 +2,16 @@
 
 A MERN workspace for tracking sales leads through five stages and logging outreach steps across email, phone and LinkedIn. It tracks outreach activity manually.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Bulk CSV Upload"] --> B["Schema & Row-Level Validation"]
+    B --> C["MongoDB Aggregation Pipelines"]
+    C --> D["Optimistic Concurrency (HTTP 409)"]
+    D --> E["Workspace Analytics & Sequence Tracking"]
+```
+
 ## Run locally
 
 Install Node.js 22+ and start MongoDB. Create a local .env file with a unique JWT_SECRET of at least 32 characters and MONGO_URL set to mongodb://127.0.0.1:27017/cadenceflow.
